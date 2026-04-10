@@ -5,14 +5,14 @@ cd /d "%~dp0"
 
 set "inifile=%~dp0Config.ini"
 if not exist "%inifile%" (
-    echo Config.ini が見つかりません: "%inifile%"
+    echo Config.ini not found: "%inifile%"
     pause
     exit /b 1
 )
 
 where ffmpeg >nul 2>&1
 if errorlevel 1 (
-    echo ffmpeg が見つかりません。PATH を確認してください。
+    echo ffmpeg not found. Please check your PATH.
     pause
     exit /b 1
 )
@@ -22,7 +22,7 @@ for /f "tokens=1,2 delims==" %%a in ('type %inifile% ^| findstr /v "^;"') do (
 )
 
 if "%~1"=="" (
-    set /p "input=入力ファイルのパス> "
+    set /p "input=Input file path> "
 ) else (
     set "input=%~1"
 )
@@ -38,21 +38,21 @@ for %%B in ("%filename%") do (
 )
 
 if not exist "%input%" (
-    echo 指定されたファイルが見つかりません: "%input%"
+    echo Specified file not found: "%input%"
     pause
     exit /b 1
 )
 
-set /p "start=動画の切り取りの開始時間(MM:SS)> "
-set /p "end=動画の切り取りの終了時間(MM:SS)> "
+set /p "start=Video clip start time (MM:SS)> "
+set /p "end=Video clip end time (MM:SS)> "
 
 if "%start%"=="" (
-    echo 開始時間が指定されていません。
+    echo Start time not specified.
     pause
     exit /b 1
 )
 if "%end%"=="" (
-    echo 終了時間が指定されていません。
+    echo End time not specified.
     pause
     exit /b 1
 )
@@ -63,7 +63,7 @@ set "output=%dirname%%base%-%start_clean%-%end_clean%%ext%"
 
 set "FFMPEG_CMD=ffmpeg -ss !start! -to !end! -i "!input!" -c:v !video_encoder! -pix_fmt !color_fmt! -color_range !color_range! -aspect:v !aspect! -r:v !framerate! !video_options! -c:a !audio_encoder! !audio_options! !option! "!output!""
 
-echo 実行コマンド: %FFMPEG_CMD%
+echo Executing command: %FFMPEG_CMD%
 echo.
 
 %FFMPEG_CMD%

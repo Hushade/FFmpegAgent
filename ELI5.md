@@ -1,68 +1,68 @@
-# FFmpegAgent 導入方法
+# FFmpegAgent Setup Guide
 
-このガイドはパソコンに詳しくない方向けに、FFmpeg のインストールから FFmpegAgent の実行までをステップごとに説明します。
+This guide explains step-by-step how to install FFmpeg and run FFmpegAgent, tailored for users who are not very experienced with computers.
 
-## 導入手順
+## Setup Steps
 
-### 手順①：FFmpeg をインストール（最初の 1 回だけ）
+### Step ①: Install FFmpeg (One-time only)
 
-#### FFmpegがインストール済みか確認する
-- コマンドプロンプトを開いて、下を実行してください:
+#### Check if FFmpeg is already installed
+- Open command prompt and run:
   ```cmd
   ffmpeg -version
   ```
-- バージョン情報が表示されたら → スキップして「手順②」へ進んでください。
-- 「ffmpeg が見つかりません」と表示されたら → 下のインストール手順を実行します。
+- If version information is displayed → Skip to "Step ②".
+- If "ffmpeg not found" is displayed → Follow the installation steps below.
 
-#### FFmpegがなければインストールする（Winget を使います）
-- コマンドプロンプトを管理者として起動します。
-- 次を実行:
+#### Install FFmpeg (using Winget)
+- Open command prompt as administrator.
+- Run the following command:
   ```cmd
   winget install ffmpeg
   ```
-- インストール完了後、コマンドプロンプトを再起動して `ffmpeg -version` で確認します。
+- After installation completes, restart command prompt and verify with `ffmpeg -version`.
 
-### 手順②：FFmpegAgent をダブルクリック
+### Step ②: Double-click FFmpegAgent
 
-- エクスプローラーで `FFmpegAgent` をダブルクリックして実行します。
-- コマンドプロンプトのウィンドウが開きます。
+- Open File Explorer and double-click `FFmpegAgent.bat` to run it.
+- A command prompt window will open.
 
-### 手順③：切り抜くファイルをドラッグアンドドロップ
+### Step ③: Drag and drop the file to trim
 
-- 画面に「入力ファイルのパスを入力してください」と表示されます。
-- エクスプローラーで切り取りたい動画ファイル（例: `myGOATクリップ`）をコマンドプロンプトのウィンドウにドラッグアンドドロップします。
-- ファイルパスが自動入力されるので、Enter キーを押します。
+- The screen displays "Input file path> ".
+- In File Explorer, drag and drop the video file you want to trim (e.g., `myGOATclip.mp4`) into the command prompt window.
+- The file path will be automatically entered; press Enter.
 
-### 手順④：開始時間を入力
+### Step ④: Enter start time
 
-- 「動画の切り取りの開始時間(MM:SS)>」と表示されます。
-- 切り取りを始めたい時刻を入力します。
-  - 例: `01:23`（1 分 23 秒から）、`03:10.500`（3 分 10.5 秒まで）
-- Enter キーを押します。
+- The screen displays "Video clip start time (MM:SS)> ".
+- Enter the time at which you want the trim to begin.
+  - Examples: `01:23` (starting from 1 minute 23 seconds), `03:10.500` (from 3 minutes 10.5 seconds)
+- Press Enter.
 
-### 手順⑤：終了時間を入力
+### Step ⑤: Enter end time
 
-- 「動画の切り取りの終了時間(MM:SS)>」と表示されます。
-- 切り取りを終わりたい時刻を入力します（開始時間より後の時刻）。
-- Enter キーを押します。
+- The screen displays "Video clip end time (MM:SS)> ".
+- Enter the time at which you want the trim to end (must be after the start time).
+- Press Enter.
 
-### 手順⑥：作業終了まで待つ
+### Step ⑥: Wait for processing to complete
 
-- FFmpeg が動画を処理します。ウィンドウに処理の進行状況が表示されます。
-- 処理が完了するまで待ちます（ファイルサイズや動画の長さによって数秒～数分かかります）。
-- 完了後、コマンドプロンプトウィンドウが自動で閉じます（または Enter キーを押します）。
+- FFmpeg processes the video. The window shows the progress.
+- Wait until processing is complete (may take several seconds to minutes depending on file size and video length).
+- After completion, the command prompt window closes automatically (or press Enter).
 
-### 手順⑦：出力ファイルを確認
+### Step ⑦: Verify the output file
 
-- 元のファイルと同じフォルダに `元ファイル名-XX-XX-XX-XX` のファイルが作成されています。
-  - 例: `video` → `video-XX-XX-XX-XX`
-- 新しいファイルを再生して、正しく切り抜かれているか確認します。
+- A file named `original-filename-XX-XX-XX-XX` is created in the same folder as the original.
+  - Example: `video.mp4` → `video-01-23-02-45-mp4`
+- Play the new file to verify it was trimmed correctly.
 
-## よくあるトラブル
-- インストールしたのに「ffmpeg が見つかりません」と表示されたら → コマンドプロンプトを再起動し、`ffmpeg -version` を再度確認。
-- ファイルが見つからないと言われたら → ファイルパスをコピー＆貼り付けして試す。
-- `File '~~~-XX-XX-XX-XX.mp4' already exists. Overwrite? [y/N]`と出て先に進まない → クリップされた成果物と同じ名前のファイルが既にあるときにでます。「上書き保存しますがよろしいですか？」という質問です。続行して上書き保存なら`y`、キャンセルするなら`n`を打ってエンターを押下してください。
+## Common Troubleshooting
+- FFmpeg still says "not found" even after installation → Restart command prompt and verify again with `ffmpeg -version`.
+- File not found error → Copy and paste the file path from File Explorer and try again.
+- `File '~~~-XX-XX-XX-XX.mp4' already exists. Overwrite? [y/N]` appears → This happens when an output file with the same name already exists. It's asking if you want to overwrite. Press `y` to continue and overwrite, or `n` to cancel.
 
-補足:
-- 設定の変更は [`Config.ini`](Config.ini) を編集してください。
-- 高精度な切り取りが必要な場合は [`README.md`](ELI5.md) を参照してください。
+Note:
+- To change settings, edit [`Config.ini`](Config.ini).
+- For highly precise trimming, refer to [`README.md`](README.md).
