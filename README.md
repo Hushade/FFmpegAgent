@@ -1,67 +1,226 @@
-# FFmpeg Agent
+# FFmpegAgent
 
-A simple wrapper script that calls FFmpeg to trim video files based on pre-configured parameters.
+A PowerShell wrapper script for efficient video clip extraction using FFmpeg with GPU acceleration support.
 
-> **Getting Started:** Read [**`ELI5.md`**](ELI5.md) first
-> (Step-by-step instructions from FFmpeg installation to execution).
+## Overview
 
-## Purpose
-Use this when you want to quickly trim a portion of a video without GUI or complicated commands.
+FFmpegAgent simplifies the process of extracting segments from video files on Windows. It provides:
+
+- **Easy-to-use interface** with interactive prompts or command-line arguments
+- **GPU acceleration** using NVIDIA hardware (h264_nvenc encoder by default)
+- **Configurable encoding** via `Config.ini` for custom video/audio settings
+- **Automatic creation time sync** - output files inherit the source file's creation timestamp
+- **Robust error handling** with helpful error messages
+
+## Requirements
+
+- **Windows PowerShell 5.0+** (or Windows PowerShell ISE)
+- **FFmpeg** installed and available in system PATH
+  - Download from: https://ffmpeg.org/download.html
+  - Or via package managers (e.g., `choco install ffmpeg`)
+
+## Installation & Setup
+
+1. **Clone or download this repository** to your desired location
+2. **Install FFmpeg:**
+   - Download from [ffmpeg.org](https://ffmpeg.org/download.html)
+   - Add FFmpeg `bin` directory to your system PATH
+   - Verify installation: Open PowerShell and run `ffmpeg -version`
+3. **Review `Config.ini`** to customize encoding settings (optional)
+
+## Usage
+
+### Via Command Line
+
+```powershell
+.\FFmpegAgent.ps1 "C:\Videos\sample.mp4"
+```
+
+The script will then prompt you for:
+- **Video clip start time** (format: MM:SS, e.g., `00:15`)
+- **Video clip end time** (format: MM:SS, e.g., `01:30`)
+
+### Interactive Mode
+
+```powershell
+.\FFmpegAgent.ps1
+```
+
+You will be prompted for:
+1. Input file path
+2. Clip start time
+3. Clip end time
+
+### Example Session
+
+```
+FFmpegAgent - Video Clip Extraction Tool
+Working directory: C:\Users\YourName\Desktop\FFmpegAgent
+Loading configuration from Config.ini...
+FFmpeg found: C:\ffmpeg\bin\ffmpeg.exe
+
+Input file path: C:\Videos\movie.mp4
+Input file: movie.mp4
+Location: C:\Videos
+
+Video clip start time (MM:SS): 00:30
+Video clip end time (MM:SS): 01:45
+Clip duration: 00:30 to 01:45
+
+Output file: movie-00-30-01-45.mp4
+
+Executing command: ffmpeg -ss 00:30 -to 01:45 -i "C:\Videos\movie.mp4" ...
+[ffmpeg output...]
+
+Creation time synchronized: C:\Videos\movie-00-30-01-45.mp4
+
+Video clip extraction completed successfully!
+```
+
+## Output File Naming
+
+Output files follow the naming convention:
+
+```
+{original_filename}-{start_time}-{end_time}{extension}
+```
+
+**Example:**
+- Source: `vacation.mp4`
+- Extracted from: `01:23` to `04:56`
+- Output: `vacation-01-23-04-56.mp4`
+
+Colons (`:`) in timestamps are replaced with dashes (`-`) for filename compatibility.
+
+## Configuration
+
+The `Config.ini` file controls encoding parameters. Key settings:
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `video_encoder` | `h264_nvenc` | Video codec (NVIDIA GPU encoding) |
+| `audio_encoder` | `aac` | Audio codec |
+| `video_options` | `-cq 23 -spatial-aq 1 -b_ref_mode 1 -multipass 1` | FFmpeg video encoder options |
+| `audio_options` | `-b:a 128k -ar 48k` | FFmpeg audio encoder options |
+| `framerate` | `60` | Output frame rate (fps) |
+| `aspect` | `16:9` | Video aspect ratio |
+| `color_fmt` | `yuv420p` | Pixel format |
+| `color_range` | `tv` | Color range (tv = broadcast, pc = full) |
+| `option` | `-hide_banner -movflags +faststart` | Additional FFmpeg options |
+
+### Customization Examples
+
+**For AMD/Intel GPU (H.265):**
+```ini
+video_encoder=hevc_amf
+video_options=-rc cqp -qp_p 28
+```
+
+**For software encoding (no GPU):**
+```ini
+video_encoder=libx264
+video_options=-crf 23 -preset medium
+```
+
+**For higher quality audio:**
+```ini
+audio_options=-b:a 256k -ar 48k
+```
+
+See `ffmpeg -h encoder=<ENCODER_NAME>` for full encoder-specific options.
 
 ## Features
-- Interactively accepts input file path, start time, and end time, then generates an output file in the same folder with `-Clip` suffix.
-- Video and audio encoders, as well as detailed ffmpeg options, can be modified in [`Config.ini`](Config.ini).
 
-## Prerequisites
-- Windows environment (batch file `FFmpegAgent.bat` assumed).
-- `ffmpeg` is registered in PATH, or you can run `ffmpeg` from the command prompt.
-- If using hardware encoders (e.g., `h264_nvenc`), ensure compatible GPU and drivers are available.
+### Automatic Creation Time Synchronization
 
-## How to Use
+The output file's creation timestamp is automatically set to match the source file's creation timestamp. This is useful for maintaining file metadata consistency.
 
-1. Double-click `FFmpegAgent.bat` or run it from command prompt.
-2. Follow the prompt and enter the input file path (even long paths work if enclosed in quotes).
-3. Enter the start and end times for trimming (see Time Format section below).
-4. An output file with the name `original-filename-fromHH-fromMM-fromSS-toHH-toMM-toSS` is created in the same folder.
+### Error Handling
 
-Example execution (command prompt):
+The script validates:
+- ✓ Config.ini exists in the script directory
+- ✓ FFmpeg is installed and in PATH
+- ✓ Input file exists and is readable
+- ✓ Start and end times are provided
+- ✓ FFmpeg execution completes successfully
 
-```text
-FFmpegAgent.bat
-```
-
-Example FFmpeg command executed internally (using default [`Config.ini`](Config.ini) values):
-
-```text
-ffmpeg -ss 00:01:00 -to 00:02:00 -i "input.mp4" -c:v h264_nvenc -pix_fmt yuv420p -color_range tv -aspect:v 16:9 -r:v 60 -cq 23 -spatial-aq 1 -b_ref_mode 1 -multipass 1 -c:a aac -b:a 128k -ar 48k -hide_banner -movflags +faststart "input-Clip.mp4"
-```
-
-## Time Format
-- Conforms to FFmpeg time duration syntax: `hh:mm:ss[.xxx]` or `mm:ss`, etc.
-- Examples: `00:01:23`, `1:23`, `00:00:10.500`
-
-## [`Config.ini`](Config.ini) Description
-
-The following are keys in the existing [`Config.ini`](Config.ini) and their brief explanations (see the actual file for default values).
-
-- `video_encoder` : Video encoder (e.g., `h264_nvenc`, `libx264`). Check available encoders with `ffmpeg -encoders` or `ffmpeg -h encoder=<name>`.
-- `audio_encoder` : Audio encoder (e.g., `aac`, `libmp3lame`).
-- `video_options` : Additional options for video encoder (e.g., `-cq 23 -spatial-aq 1 -multipass 1`).
-- `audio_options` : Audio encoder options (e.g., `-b:a 128k -ar 48k`).
-- `framerate` : Output frame rate (e.g., `60`).
-- `aspect` : Aspect ratio (e.g., `16:9`). Internally passed as `-aspect:v`.
-- `color_fmt` : Output pixel format (e.g., `yuv420p`).
-- `color_range` : Color range (e.g., `tv` or `pc`).
-- `option` : General-purpose options (e.g., `-hide_banner -movflags +faststart`).
-
-After changing settings, re-run `FFmpegAgent.bat` to verify the new settings are applied.
-
-## Tips and Notes
-- By default, fast seek (key-frame aligned) is used. If you need frame-accurate trimming, consider specifying `-ss` and `-to` after `-i` instead (note: video file loading may be slower in this case).
-- Output filename is in the same directory as the original, with `-fromHH-fromMM-fromSS-toHH-toMM-toSS` appended. Be careful about overwrites.
-- By default, NVENC H.264 (`h264_nvenc`) encoder is used. Check GPU compatibility. Switching to software encoding (e.g., `libx264`) may resolve issues.
+Error messages are color-coded and clearly indicate what went wrong.
 
 ## Troubleshooting
-- FFmpeg not found: Run `ffmpeg -version` from command prompt to verify. If not found, visit https://ffmpeg.org/, obtain the executable, and add it to PATH.
-- Specified encoder is invalid: Check the list with `ffmpeg -encoders` and change `video_encoder` in [`Config.ini`](Config.ini).
-- Output file not created / Access denied: Verify you have write permissions in the output folder. Delete or rename the file if it already exists.
+
+### "ffmpeg not found in PATH"
+
+**Solution:** Install FFmpeg and add it to your system PATH
+```powershell
+# Test if ffmpeg is accessible
+ffmpeg -version
+
+# If not found, update your system PATH in Environment Variables
+# Environment Variables > Path > Add ffmpeg bin directory
+```
+
+### "Specified file not found"
+
+**Solution:** Verify the file path is correct and the file exists
+```powershell
+# Check if file exists
+Test-Path "C:\path\to\video.mp4"
+
+# Use full absolute paths, not relative paths
+```
+
+### "Config.ini not found"
+
+**Solution:** Ensure Config.ini is in the same directory as FFmpegAgent.ps1
+```powershell
+# Check script location
+$PSCommandPath
+
+# Config.ini should be in that same directory
+```
+
+### FFmpeg fails to encode
+
+**Possible causes:**
+- Source file format not supported
+- GPU encoder unavailable (try software encoder in Config.ini)
+- Insufficient disk space
+- File permissions issue
+
+**Solution:**
+- Test FFmpeg directly: `ffmpeg -ss 00:00 -to 00:10 -i "input.mp4" -c:v h264_nvenc output.mp4`
+- Check GPU availability: `ffmpeg -encoders | findstr "nvenc"`
+- Switch to software encoder in Config.ini
+
+### PowerShell Execution Policy
+
+If you get an error like "cannot be loaded because running scripts is disabled":
+
+```powershell
+# Set execution policy for current user
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+
+# Or run script with bypass (for this execution only)
+powershell -ExecutionPolicy Bypass -File .\FFmpegAgent.ps1
+```
+
+## Migration Notes
+
+This PowerShell version (`FFmpegAgent.ps1`) is a complete rewrite of the original batch file (`FFmpegAgent.bat`). Key improvements:
+
+- **Better error handling** with meaningful error messages
+- **Native PowerShell** INI parsing (no external utilities needed)
+- **Improved path handling** for files with spaces or special characters
+- **Inline creation time sync** (no subprocess overhead)
+- **Structured code** with reusable functions
+- **Built-in help** (`Get-Help .\FFmpegAgent.ps1`)
+
+The batch version is retained for reference but all new usage should be with FFmpegAgent.ps1.
+
+## License
+
+See [LICENSE](LICENSE) file for details.
+
+## Contributing
+
+For issues, feature requests, or improvements, please refer to the project repository.
