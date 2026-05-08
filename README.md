@@ -37,8 +37,8 @@ FFmpegAgent simplifies the process of extracting segments from video files on Wi
 ```
 
 The script will then prompt you for:
-- **Video clip start time** (format: MM:SS, e.g., `00:15`)
-- **Video clip end time** (format: MM:SS, e.g., `01:30`)
+- **Video clip start time** (format: see Time Format Support below)
+- **Video clip end time** (format: see Time Format Support below)
 
 ### Interactive Mode
 
@@ -63,8 +63,8 @@ Input file path: C:\Videos\movie.mp4
 Input file: movie.mp4
 Location: C:\Videos
 
-Video clip start time (MM:SS): 00:30
-Video clip end time (MM:SS): 01:45
+Video clip start time (e.g., MM:SS, HH:MM:SS, 90s, 90.5): 00:30
+Video clip end time (e.g., MM:SS, HH:MM:SS, 90s, 90.5): 01:45
 Clip duration: 00:30 to 01:45
 
 Output file: movie-00-30-01-45.mp4
@@ -90,7 +90,25 @@ Output files follow the naming convention:
 - Extracted from: `01:23` to `04:56`
 - Output: `vacation-01-23-04-56.mp4`
 
-Colons (`:`) in timestamps are replaced with dashes (`-`) for filename compatibility.
+### Time Format in Filenames
+
+The script supports multiple time input formats. The filename will reflect the input format:
+
+| Input Format | Example | Filename Output |
+|-------------|---------|-----------------|
+| MM:SS | `05:30` | `video-05-30.mp4` |
+| HH:MM:SS | `01:05:30` | `video-01-05-30.mp4` |
+| Seconds (numeric) | `330` | `video-330.mp4` |
+| Seconds with decimal | `330.5` | `video-330-500.mp4` |
+| Seconds with unit | `90s` | `video-90.mp4` |
+| Milliseconds | `90ms` | `video-0-90.mp4` |
+| With milliseconds | `05:30.500` | `video-05-30-500.mp4` |
+
+**Key behaviors:**
+- Hours are only included in filename if > 0
+- Minutes and seconds are always padded to 2 digits
+- Milliseconds are only included if > 0 (padded to 3 digits)
+- Colons (`:`) and periods (`.`) are replaced with dashes (`-`) for filename compatibility
 
 ## Configuration
 
@@ -145,6 +163,22 @@ The script validates:
 - ✓ FFmpeg execution completes successfully
 
 Error messages are color-coded and clearly indicate what went wrong.
+
+### Flexible Time Format Support
+
+The script accepts all FFmpeg time formats as defined in the [FFmpeg time duration syntax](https://ffmpeg.org/ffmpeg-utils.html#time-duration-syntax):
+
+| Format | Example | Description |
+|--------|---------|-------------|
+| `MM:SS` | `05:30` | Minutes and seconds |
+| `HH:MM:SS` | `01:05:30` | Hours, minutes, and seconds |
+| `S+` | `330` | Total seconds (numeric) |
+| `S+.m` | `330.5` | Seconds with decimal fraction |
+| `S+s` | `90s` | Seconds with unit suffix |
+| `S+ms` | `500ms` | Milliseconds |
+| `S+us` | `500us` | Microseconds |
+
+Negative times (e.g., `-5:00`) are supported for pre-roll seeking.
 
 ## Troubleshooting
 
